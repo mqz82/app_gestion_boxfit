@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/boxfit
+    username: boxfit
+    password: boxfit_dev
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+jwt:
+  secreto: c2VjcmV0b3BhcmFqd3RkZWJveGZpdGFwaTIwMjYxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcA==
+  expiracion: 86400000
