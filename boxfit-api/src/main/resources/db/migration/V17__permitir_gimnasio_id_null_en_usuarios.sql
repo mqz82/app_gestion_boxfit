@@ -1,0 +1,1 @@
+ALTER TABLE usuarios ALTER COLUMN gimnasio_id DROP NOT NULL;
