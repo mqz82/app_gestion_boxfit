@@ -17,6 +17,8 @@ export interface Miembro {
   rachaActual?: number
   nivel?: number
   contrasenaGenerada?: string
+  fechaExpiracionMembresia?: string
+  planMembresia?: string
 }
 
 export interface Rutina {

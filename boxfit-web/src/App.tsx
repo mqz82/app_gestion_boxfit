@@ -16,6 +16,7 @@ import PaginaMisEncuestas from "@/paginas/PaginaMisEncuestas"
 import PaginaEncuestas from "@/paginas/PaginaEncuestas"
 import PaginaDashboardSuperAdmin from "@/paginas/PaginaDashboardSuperAdmin"
 import PaginaGimnasios from "@/paginas/PaginaGimnasios"
+import PaginaHorarios from "@/paginas/PaginaHorarios"
 import { Toaster } from "@/componentes/ui/sonner"
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/encuestas" element={<PaginaEncuestas />} />
             <Route path="/superadmin" element={<PaginaDashboardSuperAdmin />} />
             <Route path="/gimnasios" element={<PaginaGimnasios />} />
+            <Route path="/horarios" element={<PaginaHorarios />} />
           </Route>
           <Route path="*" element={<PaginaNoEncontrada />} />
         </Routes>
