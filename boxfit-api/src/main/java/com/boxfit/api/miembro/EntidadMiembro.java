@@ -54,6 +54,12 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     @Column(name = "nivel")
     private int nivel = 1;
 
+    @Column(name = "fecha_expiracion_membresia")
+    private LocalDate fechaExpiracionMembresia;
+
+    @Column(name = "plan_membresia", length = 20)
+    private String planMembresia = "MENSUAL";
+
     @Override
     public UUID getGimnasioId() { return gimnasioId; }
     @Override
@@ -84,4 +90,8 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     public void setRachaActual(int rachaActual) { this.rachaActual = rachaActual; }
     public int getNivel() { return nivel; }
     public void setNivel(int nivel) { this.nivel = nivel; }
+    public LocalDate getFechaExpiracionMembresia() { return fechaExpiracionMembresia; }
+    public void setFechaExpiracionMembresia(LocalDate fechaExpiracionMembresia) { this.fechaExpiracionMembresia = fechaExpiracionMembresia; }
+    public String getPlanMembresia() { return planMembresia; }
+    public void setPlanMembresia(String planMembresia) { this.planMembresia = planMembresia; }
 }

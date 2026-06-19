@@ -36,6 +36,12 @@ public class ServicioAsistencia {
             boolean existe = repositorioAsistencia.findByGimnasioIdAndMiembroIdAndFecha(gimnasioId, miembroId, hoy).isPresent();
             if (existe) continue;
 
+            EntidadMiembro m = repositorioMiembro.findById(miembroId).orElse(null);
+            if (m != null && m.getFechaExpiracionMembresia() != null
+                    && m.getFechaExpiracionMembresia().isBefore(hoy)) {
+                throw new RuntimeException("El miembro " + m.getNombre() + " tiene la membresia vencida");
+            }
+
             EntidadAsistencia asistencia = new EntidadAsistencia();
             asistencia.setGimnasioId(gimnasioId);
             asistencia.setMiembroId(miembroId);

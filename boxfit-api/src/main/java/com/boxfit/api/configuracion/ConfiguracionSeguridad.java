@@ -48,6 +48,7 @@ public class ConfiguracionSeguridad {
                 .requestMatchers("/api/entrenadores/**").hasRole("DUENO")
                 .requestMatchers("/api/gimnasios/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/superadmin/**").hasRole("SUPER_ADMIN")
+                .requestMatchers("/api/horarios/**").hasAnyRole("DUENO", "ENTRENADOR", "MIEMBRO")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(filtroAutenticacionJwt, UsernamePasswordAuthenticationFilter.class);

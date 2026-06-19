@@ -17,6 +17,8 @@ public class RespuestaMiembro {
     private int rachaActual;
     private int nivel;
     private String contrasenaGenerada;
+    private LocalDate fechaExpiracionMembresia;
+    private String planMembresia;
 
     public static RespuestaMiembro desdeEntidad(EntidadMiembro miembro) {
         RespuestaMiembro respuesta = new RespuestaMiembro();
@@ -30,6 +32,8 @@ public class RespuestaMiembro {
         respuesta.activo = miembro.isActivo();
         respuesta.rachaActual = miembro.getRachaActual();
         respuesta.nivel = miembro.getNivel();
+        respuesta.fechaExpiracionMembresia = miembro.getFechaExpiracionMembresia();
+        respuesta.planMembresia = miembro.getPlanMembresia();
         return respuesta;
     }
 
@@ -55,4 +59,8 @@ public class RespuestaMiembro {
     public void setNivel(int nivel) { this.nivel = nivel; }
     public String getContrasenaGenerada() { return contrasenaGenerada; }
     public void setContrasenaGenerada(String contrasenaGenerada) { this.contrasenaGenerada = contrasenaGenerada; }
+    public LocalDate getFechaExpiracionMembresia() { return fechaExpiracionMembresia; }
+    public void setFechaExpiracionMembresia(LocalDate fechaExpiracionMembresia) { this.fechaExpiracionMembresia = fechaExpiracionMembresia; }
+    public String getPlanMembresia() { return planMembresia; }
+    public void setPlanMembresia(String planMembresia) { this.planMembresia = planMembresia; }
 }

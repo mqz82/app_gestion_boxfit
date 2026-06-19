@@ -76,6 +76,8 @@ public class ServicioMiembro {
         miembro.setTelefono(solicitud.getTelefono());
         miembro.setFechaIngreso(solicitud.getFechaIngreso());
         miembro.setFechaNacimiento(solicitud.getFechaNacimiento());
+        miembro.setFechaExpiracionMembresia(solicitud.getFechaExpiracionMembresia());
+        miembro.setPlanMembresia(solicitud.getPlanMembresia() != null ? solicitud.getPlanMembresia() : "MENSUAL");
         miembro.setActivo(true);
 
         EntidadMiembro guardado = repositorioMiembro.save(miembro);
@@ -115,6 +117,8 @@ public class ServicioMiembro {
         miembro.setTelefono(solicitud.getTelefono());
         miembro.setFechaIngreso(solicitud.getFechaIngreso());
         miembro.setFechaNacimiento(solicitud.getFechaNacimiento());
+        miembro.setFechaExpiracionMembresia(solicitud.getFechaExpiracionMembresia());
+        if (solicitud.getPlanMembresia() != null) miembro.setPlanMembresia(solicitud.getPlanMembresia());
 
         EntidadMiembro actualizado = repositorioMiembro.save(miembro);
         return RespuestaMiembro.desdeEntidad(actualizado);

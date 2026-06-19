@@ -16,6 +16,8 @@ public class SolicitudCrearMiembro {
     private LocalDate fechaIngreso;
     private LocalDate fechaNacimiento;
     private String contrasena;
+    private LocalDate fechaExpiracionMembresia;
+    private String planMembresia;
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
@@ -31,4 +33,8 @@ public class SolicitudCrearMiembro {
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
     public String getContrasena() { return contrasena; }
     public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+    public LocalDate getFechaExpiracionMembresia() { return fechaExpiracionMembresia; }
+    public void setFechaExpiracionMembresia(LocalDate fechaExpiracionMembresia) { this.fechaExpiracionMembresia = fechaExpiracionMembresia; }
+    public String getPlanMembresia() { return planMembresia; }
+    public void setPlanMembresia(String planMembresia) { this.planMembresia = planMembresia; }
 }
