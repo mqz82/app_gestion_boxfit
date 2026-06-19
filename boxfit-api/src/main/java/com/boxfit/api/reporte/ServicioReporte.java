@@ -98,7 +98,7 @@ public class ServicioReporte {
             y -= INTERLINEADO;
 
             long enRiesgo = miembros.stream().filter(m -> m.getScoreRiesgo() != null && m.getScoreRiesgo() < 30).count();
-            double promedioAsistencia = miembros.stream().mapToInt(m -> m.getDiasAsistidos30d() != null ? m.getDiasAsistidos30d() : 0).average().orElse(0);
+            double promedioAsistencia = miembros.stream().mapToInt(EntidadMiembro::getDiasAsistidos30d).average().orElse(0);
 
             y = escribirTexto(contenido, fuenteNegrita, 11, "Resumen:", MARGEN, y);
             y = escribirTexto(contenido, fuente, 10, "Total miembros activos: " + miembros.size(), MARGEN + 10, y);
