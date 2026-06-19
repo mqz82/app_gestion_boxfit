@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom"
 import { useAutenticacion } from "@/contexto/ContextoAutenticacion"
 import { cn } from "@/lib/utilidades"
-import { LayoutDashboard, Users, Dumbbell, Library, UserCog, CalendarCheck, FileBarChart } from "lucide-react"
+import { LayoutDashboard, Users, Dumbbell, Library, UserCog, CalendarCheck, FileBarChart, Flame, Trophy, ClipboardList } from "lucide-react"
 
 interface EnlaceNavProps {
   href: string
@@ -32,6 +32,13 @@ function EnlaceNav({ href, icono, etiqueta }: EnlaceNavProps) {
 export default function BarraLateral() {
   const { rol } = useAutenticacion()
 
+  const enlacesMiembro: EnlaceNavProps[] = [
+    { href: "/dashboard", icono: <LayoutDashboard className="h-4 w-4" />, etiqueta: "Dashboard" },
+    { href: "/rutina-del-dia", icono: <Dumbbell className="h-4 w-4" />, etiqueta: "Rutina del día" },
+    { href: "/mis-logros", icono: <Trophy className="h-4 w-4" />, etiqueta: "Mis logros" },
+    { href: "/mis-encuestas", icono: <ClipboardList className="h-4 w-4" />, etiqueta: "Encuestas" },
+  ]
+
   const enlacesBase: EnlaceNavProps[] = [
     { href: "/panel", icono: <LayoutDashboard className="h-4 w-4" />, etiqueta: "Panel" },
     { href: "/miembros", icono: <Users className="h-4 w-4" />, etiqueta: "Miembros" },
@@ -40,11 +47,14 @@ export default function BarraLateral() {
   ]
 
   const enlacesDueno: EnlaceNavProps[] = [
+    { href: "/encuestas", icono: <ClipboardList className="h-4 w-4" />, etiqueta: "Encuestas" },
     { href: "/entrenadores", icono: <UserCog className="h-4 w-4" />, etiqueta: "Entrenadores" },
     { href: "/reportes", icono: <FileBarChart className="h-4 w-4" />, etiqueta: "Reportes" },
   ]
 
-  const enlaces = rol === "DUENO" ? [...enlacesBase, ...enlacesDueno] : enlacesBase
+  const enlaces = rol === "MIEMBRO" ? enlacesMiembro
+    : rol === "DUENO" ? [...enlacesBase, ...enlacesDueno]
+    : enlacesBase
 
   return (
     <aside className="hidden border-r bg-muted/40 md:flex md:w-56 md:flex-col md:fixed md:inset-y-0">

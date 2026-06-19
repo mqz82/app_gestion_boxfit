@@ -40,3 +40,8 @@ export const actualizarRutina = async (id: string, datos: {
 export const eliminarRutina = async (id: string): Promise<void> => {
   await clienteAxios.delete(`/rutinas/${id}`)
 }
+
+export const obtenerRutinaDelDia = async (): Promise<Rutina | null> => {
+  const respuesta = await clienteAxios.get<Rutina>("/rutinas/del-dia")
+  return respuesta.data
+}

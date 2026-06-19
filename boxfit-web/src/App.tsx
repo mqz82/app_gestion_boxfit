@@ -9,6 +9,11 @@ import PaginaEntrenadores from "@/paginas/PaginaEntrenadores"
 import PaginaAsistencias from "@/paginas/PaginaAsistencias"
 import PaginaReportes from "@/paginas/PaginaReportes"
 import PaginaNoEncontrada from "@/paginas/PaginaNoEncontrada"
+import PaginaDashboardMiembro from "@/paginas/PaginaDashboardMiembro"
+import PaginaRutinaDelDiaMiembro from "@/paginas/PaginaRutinaDelDiaMiembro"
+import PaginaMisLogros from "@/paginas/PaginaMisLogros"
+import PaginaMisEncuestas from "@/paginas/PaginaMisEncuestas"
+import PaginaEncuestas from "@/paginas/PaginaEncuestas"
 import { Toaster } from "@/componentes/ui/sonner"
 
 export default function App() {
@@ -25,6 +30,11 @@ export default function App() {
             <Route path="/entrenadores" element={<PaginaEntrenadores />} />
             <Route path="/asistencias" element={<PaginaAsistencias />} />
             <Route path="/reportes" element={<PaginaReportes />} />
+            <Route path="/dashboard" element={<PaginaDashboardMiembro />} />
+            <Route path="/rutina-del-dia" element={<PaginaRutinaDelDiaMiembro />} />
+            <Route path="/mis-logros" element={<PaginaMisLogros />} />
+            <Route path="/mis-encuestas" element={<PaginaMisEncuestas />} />
+            <Route path="/encuestas" element={<PaginaEncuestas />} />
           </Route>
           <Route path="*" element={<PaginaNoEncontrada />} />
         </Routes>
