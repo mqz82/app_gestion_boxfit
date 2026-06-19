@@ -53,3 +53,9 @@ export interface ErrorApi {
   mensaje: string
   detalles: string[] | null
 }
+
+export interface DatosPanel {
+  totalMiembros: number
+  miembrosEnRiesgo: number
+  promedioAsistencia: number
+}
