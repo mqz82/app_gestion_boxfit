@@ -39,6 +39,15 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
+    @Column(name = "score_riesgo")
+    private Integer scoreRiesgo;
+
+    @Column(name = "ultima_asistencia")
+    private LocalDate ultimaAsistencia;
+
+    @Column(name = "dias_asistidos_30d")
+    private int diasAsistidos30d;
+
     @Override
     public UUID getGimnasioId() { return gimnasioId; }
     @Override
@@ -59,4 +68,10 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
+    public Integer getScoreRiesgo() { return scoreRiesgo; }
+    public void setScoreRiesgo(Integer scoreRiesgo) { this.scoreRiesgo = scoreRiesgo; }
+    public LocalDate getUltimaAsistencia() { return ultimaAsistencia; }
+    public void setUltimaAsistencia(LocalDate ultimaAsistencia) { this.ultimaAsistencia = ultimaAsistencia; }
+    public int getDiasAsistidos30d() { return diasAsistidos30d; }
+    public void setDiasAsistidos30d(int diasAsistidos30d) { this.diasAsistidos30d = diasAsistidos30d; }
 }

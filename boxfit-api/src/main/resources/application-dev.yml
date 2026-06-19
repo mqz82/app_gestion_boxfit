@@ -1,8 +1,8 @@
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/boxfit
-    username: boxfit
-    password: boxfit_dev
+    username: postgres
+    password: mqz#admin82
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -21,3 +21,7 @@ server:
 jwt:
   secreto: c2VjcmV0b3BhcmFqd3RkZWJveGZpdGFwaTIwMjYxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcA==
   expiracion: 86400000
+
+resend:
+  api-key: re_placeholder_api_key
+  remitente: BoxFit <alerta@boxfit.app>

@@ -17,9 +17,11 @@ import java.util.UUID;
 public class ControladorMiembro {
 
     private final ServicioMiembro servicioMiembro;
+    private final ServicioScoring servicioScoring;
 
-    public ControladorMiembro(ServicioMiembro servicioMiembro) {
+    public ControladorMiembro(ServicioMiembro servicioMiembro, ServicioScoring servicioScoring) {
         this.servicioMiembro = servicioMiembro;
+        this.servicioScoring = servicioScoring;
     }
 
     @GetMapping
@@ -55,5 +57,19 @@ public class ControladorMiembro {
     public ResponseEntity<Void> desactivarMiembro(@PathVariable UUID id) {
         servicioMiembro.desactivarMiembro(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/recalcular-score")
+    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    public ResponseEntity<Void> recalcularScore(@PathVariable UUID id) {
+        servicioScoring.recalcularScoreMiembro(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/recalcular-scores")
+    @PreAuthorize("hasRole('DUENO')")
+    public ResponseEntity<Void> recalcularScores() {
+        servicioScoring.recalcularScores();
+        return ResponseEntity.ok().build();
     }
 }
