@@ -25,3 +25,6 @@ jwt:
 resend:
   api-key: re_placeholder_api_key
   remitente: BoxFit <alerta@boxfit.app>
+
+miembro:
+  contrasena-por-defecto: boxfit2026

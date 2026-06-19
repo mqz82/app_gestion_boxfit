@@ -2,9 +2,18 @@ package com.boxfit.api.miembro;
 
 import com.boxfit.api.comun.ManejadorGlobalExcepciones.RecursoNoEncontradoException;
 import com.boxfit.api.gimnasio.ContextoGimnasio;
+import com.boxfit.api.logro.RepositorioLogroMiembro;
+import com.boxfit.api.miembro.dto.RespuestaDashboardMiembro;
 import com.boxfit.api.miembro.dto.RespuestaMiembro;
 import com.boxfit.api.miembro.dto.SolicitudActualizarMiembro;
 import com.boxfit.api.miembro.dto.SolicitudCrearMiembro;
+import com.boxfit.api.seguridad.Rol;
+import com.boxfit.api.seguridad.UsuarioPrincipal;
+import com.boxfit.api.usuario.EntidadUsuario;
+import com.boxfit.api.usuario.RepositorioUsuario;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,9 +23,18 @@ import java.util.UUID;
 public class ServicioMiembro {
 
     private final RepositorioMiembro repositorioMiembro;
+    private final RepositorioUsuario repositorioUsuario;
+    private final PasswordEncoder encriptadorContrasena;
+    private final RepositorioLogroMiembro repositorioLogroMiembro;
 
-    public ServicioMiembro(RepositorioMiembro repositorioMiembro) {
+    public ServicioMiembro(RepositorioMiembro repositorioMiembro,
+                            RepositorioUsuario repositorioUsuario,
+                            PasswordEncoder encriptadorContrasena,
+                            RepositorioLogroMiembro repositorioLogroMiembro) {
         this.repositorioMiembro = repositorioMiembro;
+        this.repositorioUsuario = repositorioUsuario;
+        this.encriptadorContrasena = encriptadorContrasena;
+        this.repositorioLogroMiembro = repositorioLogroMiembro;
     }
 
     public List<RespuestaMiembro> listarMiembros(String busqueda) {
@@ -55,7 +73,21 @@ public class ServicioMiembro {
         miembro.setActivo(true);
 
         EntidadMiembro guardado = repositorioMiembro.save(miembro);
-        return RespuestaMiembro.desdeEntidad(guardado);
+
+        String contrasena = generarContrasenaAleatoria();
+        EntidadUsuario usuario = new EntidadUsuario();
+        usuario.setGimnasioId(gimnasioId);
+        usuario.setCorreo(solicitud.getCorreo() != null ? solicitud.getCorreo() : guardado.getNombre().toLowerCase() + "@boxfit.temp");
+        usuario.setContrasenaHash(encriptadorContrasena.encode(contrasena));
+        usuario.setRol(Rol.MIEMBRO);
+        usuario.setActivo(true);
+        usuario = repositorioUsuario.save(usuario);
+        guardado.setUsuarioId(usuario.getId());
+        guardado = repositorioMiembro.save(guardado);
+
+        RespuestaMiembro respuesta = RespuestaMiembro.desdeEntidad(guardado);
+        respuesta.setContrasenaGenerada(contrasena);
+        return respuesta;
     }
 
     public RespuestaMiembro actualizarMiembro(UUID id, SolicitudActualizarMiembro solicitud) {
@@ -80,5 +112,33 @@ public class ServicioMiembro {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Miembro no encontrado"));
         miembro.setActivo(false);
         repositorioMiembro.save(miembro);
+    }
+
+    public RespuestaDashboardMiembro obtenerDashboardMiembro() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        UsuarioPrincipal principal = (UsuarioPrincipal) auth.getPrincipal();
+
+        EntidadMiembro miembro = repositorioMiembro.findAll().stream()
+                .filter(m -> m.getUsuarioId() != null && m.getUsuarioId().equals(principal.getId()))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNoEncontradoException("Miembro no encontrado"));
+
+        RespuestaDashboardMiembro dashboard = new RespuestaDashboardMiembro();
+        dashboard.setNombre(miembro.getNombre());
+        dashboard.setRachaActual(miembro.getRachaActual());
+        dashboard.setScore(miembro.getScoreRiesgo());
+        dashboard.setNivel(miembro.getNivel());
+        dashboard.setBadges((int) repositorioLogroMiembro.findByMiembroId(miembro.getId()).size());
+
+        return dashboard;
+    }
+
+    private String generarContrasenaAleatoria() {
+        String caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            sb.append(caracteres.charAt((int) (Math.random() * caracteres.length())));
+        }
+        return sb.toString();
     }
 }

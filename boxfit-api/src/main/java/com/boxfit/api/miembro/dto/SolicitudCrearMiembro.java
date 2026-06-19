@@ -15,6 +15,7 @@ public class SolicitudCrearMiembro {
     private String telefono;
     private LocalDate fechaIngreso;
     private LocalDate fechaNacimiento;
+    private String contrasenaGenerada;
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
@@ -28,4 +29,6 @@ public class SolicitudCrearMiembro {
     public void setFechaIngreso(LocalDate fechaIngreso) { this.fechaIngreso = fechaIngreso; }
     public LocalDate getFechaNacimiento() { return fechaNacimiento; }
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
+    public String getContrasenaGenerada() { return contrasenaGenerada; }
+    public void setContrasenaGenerada(String contrasenaGenerada) { this.contrasenaGenerada = contrasenaGenerada; }
 }

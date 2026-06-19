@@ -48,6 +48,12 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     @Column(name = "dias_asistidos_30d")
     private int diasAsistidos30d;
 
+    @Column(name = "racha_actual")
+    private int rachaActual = 0;
+
+    @Column(name = "nivel")
+    private int nivel = 1;
+
     @Override
     public UUID getGimnasioId() { return gimnasioId; }
     @Override
@@ -74,4 +80,8 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     public void setUltimaAsistencia(LocalDate ultimaAsistencia) { this.ultimaAsistencia = ultimaAsistencia; }
     public int getDiasAsistidos30d() { return diasAsistidos30d; }
     public void setDiasAsistidos30d(int diasAsistidos30d) { this.diasAsistidos30d = diasAsistidos30d; }
+    public int getRachaActual() { return rachaActual; }
+    public void setRachaActual(int rachaActual) { this.rachaActual = rachaActual; }
+    public int getNivel() { return nivel; }
+    public void setNivel(int nivel) { this.nivel = nivel; }
 }

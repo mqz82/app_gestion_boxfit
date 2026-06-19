@@ -14,6 +14,9 @@ public class RespuestaMiembro {
     private LocalDate fechaIngreso;
     private LocalDate fechaNacimiento;
     private boolean activo;
+    private int rachaActual;
+    private int nivel;
+    private String contrasenaGenerada;
 
     public static RespuestaMiembro desdeEntidad(EntidadMiembro miembro) {
         RespuestaMiembro respuesta = new RespuestaMiembro();
@@ -25,6 +28,8 @@ public class RespuestaMiembro {
         respuesta.fechaIngreso = miembro.getFechaIngreso();
         respuesta.fechaNacimiento = miembro.getFechaNacimiento();
         respuesta.activo = miembro.isActivo();
+        respuesta.rachaActual = miembro.getRachaActual();
+        respuesta.nivel = miembro.getNivel();
         return respuesta;
     }
 
@@ -44,4 +49,10 @@ public class RespuestaMiembro {
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
+    public int getRachaActual() { return rachaActual; }
+    public void setRachaActual(int rachaActual) { this.rachaActual = rachaActual; }
+    public int getNivel() { return nivel; }
+    public void setNivel(int nivel) { this.nivel = nivel; }
+    public String getContrasenaGenerada() { return contrasenaGenerada; }
+    public void setContrasenaGenerada(String contrasenaGenerada) { this.contrasenaGenerada = contrasenaGenerada; }
 }

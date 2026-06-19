@@ -3,6 +3,7 @@ package com.boxfit.api.asistencia;
 import com.boxfit.api.asistencia.dto.RespuestaAsistenciaHoy;
 import com.boxfit.api.asistencia.dto.SolicitudRegistrarAsistencia;
 import com.boxfit.api.gimnasio.ContextoGimnasio;
+import com.boxfit.api.logro.ServicioLogro;
 import com.boxfit.api.miembro.EntidadMiembro;
 import com.boxfit.api.miembro.RepositorioMiembro;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,12 @@ public class ServicioAsistencia {
 
     private final RepositorioAsistencia repositorioAsistencia;
     private final RepositorioMiembro repositorioMiembro;
+    private final ServicioLogro servicioLogro;
 
-    public ServicioAsistencia(RepositorioAsistencia repositorioAsistencia, RepositorioMiembro repositorioMiembro) {
+    public ServicioAsistencia(RepositorioAsistencia repositorioAsistencia, RepositorioMiembro repositorioMiembro, ServicioLogro servicioLogro) {
         this.repositorioAsistencia = repositorioAsistencia;
         this.repositorioMiembro = repositorioMiembro;
+        this.servicioLogro = servicioLogro;
     }
 
     @Transactional
@@ -38,6 +41,24 @@ public class ServicioAsistencia {
             asistencia.setMiembroId(miembroId);
             asistencia.setFecha(hoy);
             repositorioAsistencia.save(asistencia);
+
+            repositorioMiembro.findById(miembroId).ifPresent(miembro -> {
+                int asistenciasTotales = repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, LocalDate.of(2000, 1, 1));
+
+                int racha = 1;
+                LocalDate fecha = hoy.minusDays(1);
+                while (repositorioAsistencia.findByGimnasioIdAndFecha(gimnasioId, fecha).stream()
+                        .anyMatch(a -> a.getMiembroId().equals(miembroId))) {
+                    racha++;
+                    fecha = fecha.minusDays(1);
+                }
+
+                miembro.setRachaActual(racha);
+                miembro.setUltimaAsistencia(hoy);
+                repositorioMiembro.save(miembro);
+
+                servicioLogro.verificarLogrosAutomaticos(miembroId, asistenciasTotales, racha);
+            });
         }
     }
 
