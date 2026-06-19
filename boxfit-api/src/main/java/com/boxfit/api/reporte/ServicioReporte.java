@@ -3,18 +3,16 @@ package com.boxfit.api.reporte;
 import com.boxfit.api.gimnasio.ContextoGimnasio;
 import com.boxfit.api.miembro.EntidadMiembro;
 import com.boxfit.api.miembro.RepositorioMiembro;
-import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.layout.Document;
-import com.itextpdf.layout.element.Cell;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.properties.TextAlignment;
-import com.itextpdf.layout.properties.UnitValue;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +20,8 @@ import java.util.UUID;
 public class ServicioReporte {
 
     private final RepositorioMiembro repositorioMiembro;
+    private static final float MARGEN = 50;
+    private static final float INTERLINEADO = 18;
 
     public ServicioReporte(RepositorioMiembro repositorioMiembro) {
         this.repositorioMiembro = repositorioMiembro;
@@ -31,79 +31,131 @@ public class ServicioReporte {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         List<EntidadMiembro> miembros = repositorioMiembro.findByGimnasioIdAndActivoTrue(gimnasioId);
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter writer = new PdfWriter(baos);
-        PdfDocument pdf = new PdfDocument(writer);
-        Document documento = new Document(pdf);
+        try (PDDocument documento = new PDDocument()) {
+            PDPage pagina = new PDPage();
+            documento.addPage(pagina);
 
-        documento.add(new Paragraph("BoxFit - Reporte de Miembros en Riesgo")
-                .setFontSize(16).setBold().setTextAlignment(TextAlignment.CENTER));
-        documento.add(new Paragraph("Fecha: " + LocalDate.now()).setFontSize(10));
-        documento.add(new Paragraph("\n"));
+            PDPageContentStream contenido = new PDPageContentStream(documento, pagina);
+            PDType1Font fuente = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            PDType1Font fuenteNegrita = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
-        Table tabla = new Table(UnitValue.createPercentArray(new float[]{3, 3, 1, 2, 2}));
-        tabla.setWidth(UnitValue.createPercentValue(100));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Nombre").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Correo").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Score").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Última Asist.").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Riesgo").setBold()));
+            float y = pagina.getMediaBox().getHeight() - MARGEN;
 
-        for (EntidadMiembro m : miembros) {
-            tabla.addCell(new Cell().add(new Paragraph(m.getNombre() + " " + m.getApellido())));
-            tabla.addCell(new Cell().add(new Paragraph(m.getCorreo() != null ? m.getCorreo() : "-")));
-            tabla.addCell(new Cell().add(new Paragraph(String.valueOf(m.getScoreRiesgo() != null ? m.getScoreRiesgo() : "N/A"))));
-            tabla.addCell(new Cell().add(new Paragraph(m.getUltimaAsistencia() != null ? m.getUltimaAsistencia().toString() : "-")));
-            String nivel = obtenerNivelRiesgo(m.getScoreRiesgo());
-            tabla.addCell(new Cell().add(new Paragraph(nivel)));
+            y = escribirTexto(contenido, fuenteNegrita, 16, "BoxFit - Reporte de Miembros en Riesgo", MARGEN, y);
+            y -= 5;
+            y = escribirTexto(contenido, fuente, 10, "Fecha: " + LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE), MARGEN, y);
+            y -= INTERLINEADO;
+
+            y = escribirLineaTabla(contenido, fuenteNegrita, "Nombre", "Correo", "Score", "Ultima Asist.", "Riesgo", MARGEN, y);
+            y -= 14;
+
+            for (EntidadMiembro m : miembros) {
+                String nombre = acortar(m.getNombre() + " " + m.getApellido(), 25);
+                String correo = acortar(m.getCorreo() != null ? m.getCorreo() : "-", 25);
+                String score = m.getScoreRiesgo() != null ? String.valueOf(m.getScoreRiesgo()) : "N/A";
+                String ultima = m.getUltimaAsistencia() != null ? m.getUltimaAsistencia().toString() : "-";
+                String nivel = obtenerNivelRiesgo(m.getScoreRiesgo());
+
+                y = escribirLineaTabla(contenido, fuente, nombre, correo, score, ultima, nivel, MARGEN, y);
+                y -= 14;
+
+                if (y < MARGEN) {
+                    contenido.close();
+                    pagina = new PDPage();
+                    documento.addPage(pagina);
+                    contenido = new PDPageContentStream(documento, pagina);
+                    y = pagina.getMediaBox().getHeight() - MARGEN;
+                }
+            }
+
+            contenido.close();
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            documento.save(baos);
+            documento.close();
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Error al generar PDF: " + e.getMessage());
         }
-
-        documento.add(tabla);
-        documento.close();
-        return baos.toByteArray();
     }
 
     public byte[] generarReporteCompleto() {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         List<EntidadMiembro> miembros = repositorioMiembro.findByGimnasioIdAndActivoTrue(gimnasioId);
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter writer = new PdfWriter(baos);
-        PdfDocument pdf = new PdfDocument(writer);
-        Document documento = new Document(pdf);
+        try (PDDocument documento = new PDDocument()) {
+            PDPage pagina = new PDPage();
+            documento.addPage(pagina);
 
-        documento.add(new Paragraph("BoxFit - Reporte Completo del Gimnasio")
-                .setFontSize(16).setBold().setTextAlignment(TextAlignment.CENTER));
-        documento.add(new Paragraph("Fecha: " + LocalDate.now()).setFontSize(10));
+            PDPageContentStream contenido = new PDPageContentStream(documento, pagina);
+            PDType1Font fuente = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            PDType1Font fuenteNegrita = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
-        long enRiesgo = miembros.stream().filter(m -> m.getScoreRiesgo() != null && m.getScoreRiesgo() < 30).count();
-        double promedioAsistencia = miembros.stream().mapToInt(EntidadMiembro::getDiasAsistidos30d).average().orElse(0);
+            float y = pagina.getMediaBox().getHeight() - MARGEN;
 
-        documento.add(new Paragraph("\nResumen:"));
-        documento.add(new Paragraph("Total miembros activos: " + miembros.size()));
-        documento.add(new Paragraph("Miembros en riesgo (score < 30): " + enRiesgo));
-        documento.add(new Paragraph("Promedio asistencia 30 días: " + String.format("%.1f", promedioAsistencia) + " días"));
-        documento.add(new Paragraph("\n"));
+            y = escribirTexto(contenido, fuenteNegrita, 16, "BoxFit - Reporte Completo del Gimnasio", MARGEN, y);
+            y -= 5;
+            y = escribirTexto(contenido, fuente, 10, "Fecha: " + LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE), MARGEN, y);
+            y -= INTERLINEADO;
 
-        Table tabla = new Table(UnitValue.createPercentArray(new float[]{3, 3, 1, 2, 2}));
-        tabla.setWidth(UnitValue.createPercentValue(100));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Nombre").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Correo").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Score").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Última Asist.").setBold()));
-        tabla.addHeaderCell(new Cell().add(new Paragraph("Riesgo").setBold()));
+            long enRiesgo = miembros.stream().filter(m -> m.getScoreRiesgo() != null && m.getScoreRiesgo() < 30).count();
+            double promedioAsistencia = miembros.stream().mapToInt(m -> m.getDiasAsistidos30d() != null ? m.getDiasAsistidos30d() : 0).average().orElse(0);
 
-        for (EntidadMiembro m : miembros) {
-            tabla.addCell(new Cell().add(new Paragraph(m.getNombre() + " " + m.getApellido())));
-            tabla.addCell(new Cell().add(new Paragraph(m.getCorreo() != null ? m.getCorreo() : "-")));
-            tabla.addCell(new Cell().add(new Paragraph(String.valueOf(m.getScoreRiesgo() != null ? m.getScoreRiesgo() : "N/A"))));
-            tabla.addCell(new Cell().add(new Paragraph(m.getUltimaAsistencia() != null ? m.getUltimaAsistencia().toString() : "-")));
-            tabla.addCell(new Cell().add(new Paragraph(obtenerNivelRiesgo(m.getScoreRiesgo()))));
+            y = escribirTexto(contenido, fuenteNegrita, 11, "Resumen:", MARGEN, y);
+            y = escribirTexto(contenido, fuente, 10, "Total miembros activos: " + miembros.size(), MARGEN + 10, y);
+            y = escribirTexto(contenido, fuente, 10, "Miembros en riesgo (score < 30): " + enRiesgo, MARGEN + 10, y);
+            y = escribirTexto(contenido, fuente, 10, "Promedio asistencia 30 dias: " + String.format("%.1f", promedioAsistencia) + " dias", MARGEN + 10, y);
+            y -= INTERLINEADO;
+
+            y = escribirLineaTabla(contenido, fuenteNegrita, "Nombre", "Correo", "Score", "Ultima Asist.", "Riesgo", MARGEN, y);
+            y -= 14;
+
+            for (EntidadMiembro m : miembros) {
+                String nombre = acortar(m.getNombre() + " " + m.getApellido(), 25);
+                String correo = acortar(m.getCorreo() != null ? m.getCorreo() : "-", 25);
+                String score = m.getScoreRiesgo() != null ? String.valueOf(m.getScoreRiesgo()) : "N/A";
+                String ultima = m.getUltimaAsistencia() != null ? m.getUltimaAsistencia().toString() : "-";
+                String nivel = obtenerNivelRiesgo(m.getScoreRiesgo());
+
+                y = escribirLineaTabla(contenido, fuente, nombre, correo, score, ultima, nivel, MARGEN, y);
+                y -= 14;
+
+                if (y < MARGEN) {
+                    contenido.close();
+                    pagina = new PDPage();
+                    documento.addPage(pagina);
+                    contenido = new PDPageContentStream(documento, pagina);
+                    y = pagina.getMediaBox().getHeight() - MARGEN;
+                }
+            }
+
+            contenido.close();
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            documento.save(baos);
+            documento.close();
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Error al generar PDF: " + e.getMessage());
         }
+    }
 
-        documento.add(tabla);
-        documento.close();
-        return baos.toByteArray();
+    private float escribirTexto(PDPageContentStream contenido, PDType1Font fuente, int tamanio, String texto, float x, float y) {
+        try {
+            contenido.beginText();
+            contenido.setFont(fuente, tamanio);
+            contenido.newLineAtOffset(x, y);
+            contenido.showText(texto);
+            contenido.endText();
+            return y - INTERLINEADO;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al escribir texto en PDF", e);
+        }
+    }
+
+    private float escribirLineaTabla(PDPageContentStream contenido, PDType1Font fuente,
+                                      String col1, String col2, String col3, String col4, String col5,
+                                      float x, float y) {
+        String linea = String.format("%-28s %-28s %-8s %-15s %-10s", col1, col2, col3, col4, col5);
+        return escribirTexto(contenido, fuente, 9, linea, x, y);
     }
 
     private String obtenerNivelRiesgo(Integer score) {
@@ -111,5 +163,10 @@ public class ServicioReporte {
         if (score < 30) return "Alto";
         if (score < 60) return "Medio";
         return "Bajo";
+    }
+
+    private String acortar(String texto, int max) {
+        if (texto == null) return "-";
+        return texto.length() > max ? texto.substring(0, max - 1) + "." : texto;
     }
 }
