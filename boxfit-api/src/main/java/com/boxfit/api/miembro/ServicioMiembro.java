@@ -11,6 +11,7 @@ import com.boxfit.api.seguridad.Rol;
 import com.boxfit.api.seguridad.UsuarioPrincipal;
 import com.boxfit.api.usuario.EntidadUsuario;
 import com.boxfit.api.usuario.RepositorioUsuario;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,15 +28,18 @@ public class ServicioMiembro {
     private final RepositorioUsuario repositorioUsuario;
     private final PasswordEncoder encriptadorContrasena;
     private final RepositorioLogroMiembro repositorioLogroMiembro;
+    private final String contrasenaPorDefecto;
 
     public ServicioMiembro(RepositorioMiembro repositorioMiembro,
                             RepositorioUsuario repositorioUsuario,
                             PasswordEncoder encriptadorContrasena,
-                            RepositorioLogroMiembro repositorioLogroMiembro) {
+                            RepositorioLogroMiembro repositorioLogroMiembro,
+                            @Value("${miembro.contrasena-por-defecto:boxfit2026}") String contrasenaPorDefecto) {
         this.repositorioMiembro = repositorioMiembro;
         this.repositorioUsuario = repositorioUsuario;
         this.encriptadorContrasena = encriptadorContrasena;
         this.repositorioLogroMiembro = repositorioLogroMiembro;
+        this.contrasenaPorDefecto = contrasenaPorDefecto;
     }
 
     public List<RespuestaMiembro> listarMiembros(String busqueda) {
@@ -84,7 +88,7 @@ public class ServicioMiembro {
 
         String contrasena = solicitud.getContrasena() != null && !solicitud.getContrasena().isBlank()
                 ? solicitud.getContrasena()
-                : generarContrasenaAleatoria();
+                : contrasenaPorDefecto;
         EntidadUsuario usuario = new EntidadUsuario();
         usuario.setGimnasioId(gimnasioId);
         usuario.setCorreo(correoUsuario);
@@ -141,14 +145,5 @@ public class ServicioMiembro {
         dashboard.setBadges((int) repositorioLogroMiembro.findByMiembroId(miembro.getId()).size());
 
         return dashboard;
-    }
-
-    private String generarContrasenaAleatoria() {
-        String caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 8; i++) {
-            sb.append(caracteres.charAt((int) (Math.random() * caracteres.length())));
-        }
-        return sb.toString();
     }
 }
