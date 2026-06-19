@@ -1,0 +1,10 @@
+CREATE TABLE gimnasios (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(100) NOT NULL,
+    email_contacto VARCHAR(255),
+    telefono VARCHAR(20),
+    activo BOOLEAN NOT NULL DEFAULT true,
+    plan VARCHAR(20) NOT NULL DEFAULT 'FREE',
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
