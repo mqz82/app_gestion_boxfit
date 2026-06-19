@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -59,6 +60,7 @@ public class ServicioMiembro {
         return RespuestaMiembro.desdeEntidad(miembro);
     }
 
+    @Transactional
     public RespuestaMiembro crearMiembro(SolicitudCrearMiembro solicitud) {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
 
@@ -74,12 +76,18 @@ public class ServicioMiembro {
 
         EntidadMiembro guardado = repositorioMiembro.save(miembro);
 
+        String correoUsuario = solicitud.getCorreo() != null ? solicitud.getCorreo() : guardado.getNombre().toLowerCase() + "@boxfit.temp";
+
+        if (repositorioUsuario.existsByCorreo(correoUsuario)) {
+            throw new RuntimeException("Ya existe un usuario con el correo " + correoUsuario);
+        }
+
         String contrasena = solicitud.getContrasena() != null && !solicitud.getContrasena().isBlank()
                 ? solicitud.getContrasena()
                 : generarContrasenaAleatoria();
         EntidadUsuario usuario = new EntidadUsuario();
         usuario.setGimnasioId(gimnasioId);
-        usuario.setCorreo(solicitud.getCorreo() != null ? solicitud.getCorreo() : guardado.getNombre().toLowerCase() + "@boxfit.temp");
+        usuario.setCorreo(correoUsuario);
         usuario.setContrasenaHash(encriptadorContrasena.encode(contrasena));
         usuario.setRol(Rol.MIEMBRO);
         usuario.setActivo(true);

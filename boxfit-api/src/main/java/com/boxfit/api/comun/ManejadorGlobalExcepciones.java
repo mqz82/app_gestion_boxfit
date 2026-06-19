@@ -7,6 +7,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import org.springframework.dao.DataIntegrityViolationException;
+
 import java.util.List;
 
 @RestControllerAdvice
@@ -39,9 +41,15 @@ public class ManejadorGlobalExcepciones {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorApi> manejarIntegridadDatos(DataIntegrityViolationException ex) {
+        ErrorApi error = new ErrorApi("CONFLICTO", "El recurso ya existe o viola una restricción: " + ex.getMostSpecificCause().getMessage(), null);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorApi> manejarErrorInterno(Exception ex) {
-        ErrorApi error = new ErrorApi("ERROR_INTERNO", "Error interno del servidor", null);
+        ErrorApi error = new ErrorApi("ERROR_INTERNO", ex.getMessage() != null ? ex.getMessage() : "Error interno del servidor", null);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 
