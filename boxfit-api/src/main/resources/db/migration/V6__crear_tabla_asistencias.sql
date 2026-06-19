@@ -4,6 +4,7 @@ CREATE TABLE asistencias (
     miembro_id UUID NOT NULL REFERENCES miembros(id),
     fecha DATE NOT NULL,
     creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(gimnasio_id, miembro_id, fecha)
 );
 
