@@ -34,7 +34,7 @@ export function ProveedorAutenticacion({ children }: { children: ReactNode }) {
     setToken(respuesta.token)
     setRol(respuesta.rol)
     setNombre(respuesta.nombre)
-    navigate("/miembros")
+    navigate(respuesta.rol === "SUPER_ADMIN" ? "/superadmin" : "/miembros")
   }
 
   const cerrarSesion = () => {

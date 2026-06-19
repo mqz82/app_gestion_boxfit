@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom"
 import { useAutenticacion } from "@/contexto/ContextoAutenticacion"
 import { cn } from "@/lib/utilidades"
-import { LayoutDashboard, Users, Dumbbell, Library, UserCog, CalendarCheck, FileBarChart, Flame, Trophy, ClipboardList, Building2 } from "lucide-react"
+import { LayoutDashboard, Users, Dumbbell, Library, UserCog, CalendarCheck, FileBarChart, Flame, Trophy, ClipboardList, Building2, Shield } from "lucide-react"
 
 interface EnlaceNavProps {
   href: string
@@ -53,7 +53,13 @@ export default function BarraLateral() {
     { href: "/reportes", icono: <FileBarChart className="h-4 w-4" />, etiqueta: "Reportes" },
   ]
 
+  const enlacesSuperAdmin: EnlaceNavProps[] = [
+    { href: "/superadmin", icono: <LayoutDashboard className="h-4 w-4" />, etiqueta: "Dashboard" },
+    { href: "/gimnasios", icono: <Building2 className="h-4 w-4" />, etiqueta: "Gimnasios" },
+  ]
+
   const enlaces = rol === "MIEMBRO" ? enlacesMiembro
+    : rol === "SUPER_ADMIN" ? enlacesSuperAdmin
     : rol === "DUENO" ? [...enlacesBase, ...enlacesDueno]
     : enlacesBase
 
