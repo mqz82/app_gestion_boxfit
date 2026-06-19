@@ -32,7 +32,7 @@ public class ProveedorJwt {
         return Jwts.builder()
                 .subject(usuarioId.toString())
                 .claim("rol", rol.name())
-                .claim("gimnasioId", gimnasioId.toString())
+                .claim("gimnasioId", String.valueOf(gimnasioId))
                 .issuedAt(ahora)
                 .expiration(expiracion)
                 .signWith(clave)
@@ -60,6 +60,9 @@ public class ProveedorJwt {
 
     public UUID extraerGimnasioId(String token) {
         String gimnasioIdStr = extraerClaims(token).get("gimnasioId", String.class);
+        if (gimnasioIdStr == null || gimnasioIdStr.equals("null")) {
+            return null;
+        }
         return UUID.fromString(gimnasioIdStr);
     }
 
