@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom"
 import { useAutenticacion } from "@/contexto/ContextoAutenticacion"
 import { cn } from "@/lib/utilidades"
-import { LayoutDashboard, Users, Dumbbell, Library, UserCog } from "lucide-react"
+import { LayoutDashboard, Users, Dumbbell, Library, UserCog, CalendarCheck, FileBarChart } from "lucide-react"
 
 interface EnlaceNavProps {
   href: string
@@ -32,15 +32,19 @@ function EnlaceNav({ href, icono, etiqueta }: EnlaceNavProps) {
 export default function BarraLateral() {
   const { rol } = useAutenticacion()
 
-  const enlaces: EnlaceNavProps[] = [
+  const enlacesBase: EnlaceNavProps[] = [
     { href: "/panel", icono: <LayoutDashboard className="h-4 w-4" />, etiqueta: "Panel" },
     { href: "/miembros", icono: <Users className="h-4 w-4" />, etiqueta: "Miembros" },
     { href: "/rutinas", icono: <Library className="h-4 w-4" />, etiqueta: "Rutinas" },
+    { href: "/asistencias", icono: <CalendarCheck className="h-4 w-4" />, etiqueta: "Asistencias" },
   ]
 
-  if (rol === "DUENO") {
-    enlaces.push({ href: "/entrenadores", icono: <UserCog className="h-4 w-4" />, etiqueta: "Entrenadores" })
-  }
+  const enlacesDueno: EnlaceNavProps[] = [
+    { href: "/entrenadores", icono: <UserCog className="h-4 w-4" />, etiqueta: "Entrenadores" },
+    { href: "/reportes", icono: <FileBarChart className="h-4 w-4" />, etiqueta: "Reportes" },
+  ]
+
+  const enlaces = rol === "DUENO" ? [...enlacesBase, ...enlacesDueno] : enlacesBase
 
   return (
     <aside className="hidden border-r bg-muted/40 md:flex md:w-56 md:flex-col md:fixed md:inset-y-0">

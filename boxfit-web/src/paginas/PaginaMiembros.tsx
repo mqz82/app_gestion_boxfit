@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAutenticacion } from "@/contexto/ContextoAutenticacion"
 import { listarMiembros, crearMiembro, actualizarMiembro, desactivarMiembro } from "@/api/apiMiembros"
+import { enviarAlerta } from "@/api/apiNotificaciones"
 import type { Miembro } from "@/tipos"
 import { Button } from "@/componentes/ui/button"
 import { Badge } from "@/componentes/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/componentes/ui/dialog"
-import { Plus, Pencil, Trash2 } from "lucide-react"
+import { Plus, Pencil, Trash2, Send } from "lucide-react"
 import { toast } from "sonner"
+import { Input } from "@/componentes/ui/input"
 import TablaDatos from "@/componentes/TablaDatos"
 import DialogoConfirmacion from "@/componentes/DialogoConfirmacion"
 import FormularioMiembro from "@/componentes/FormularioMiembro"
@@ -21,6 +23,10 @@ export default function PaginaMiembros() {
   const [miembroEditar, setMiembroEditar] = useState<Miembro | null>(null)
   const [confirmacionAbierta, setConfirmacionAbierta] = useState(false)
   const [miembroADesactivar, setMiembroADesactivar] = useState<Miembro | null>(null)
+  const [alertaAbierta, setAlertaAbierta] = useState(false)
+  const [miembroAlerta, setMiembroAlerta] = useState<Miembro | null>(null)
+  const [asuntoAlerta, setAsuntoAlerta] = useState("")
+  const [mensajeAlerta, setMensajeAlerta] = useState("")
 
   const esDueno = rol === "DUENO"
 
@@ -89,11 +95,42 @@ export default function PaginaMiembros() {
     }
   }
 
+  const manejarAlerta = (miembro: Miembro) => {
+    setMiembroAlerta(miembro)
+    setAsuntoAlerta("Te extrañamos en el box")
+    setMensajeAlerta(`Hola ${miembro.nombre}, notamos que hace tiempo no venís al box. ¿Todo bien? ¡Te esperamos!`)
+    setAlertaAbierta(true)
+  }
+
+  const enviarEmailAlerta = async () => {
+    if (!miembroAlerta) return
+    try {
+      setCargandoAccion(true)
+      await enviarAlerta(miembroAlerta.id, asuntoAlerta, mensajeAlerta)
+      toast.success("Alerta enviada")
+      setAlertaAbierta(false)
+    } catch {
+      toast.error("Error al enviar alerta")
+    } finally {
+      setCargandoAccion(false)
+    }
+  }
+
   const columnas = [
     { clave: "nombre", encabezado: "Nombre", render: (m: Miembro) => `${m.nombre} ${m.apellido}` },
     { clave: "correo", encabezado: "Correo" },
     { clave: "telefono", encabezado: "Teléfono" },
     { clave: "fechaIngreso", encabezado: "Fecha Ingreso" },
+    {
+      clave: "riesgo", encabezado: "Riesgo",
+      render: (m: Miembro) => {
+        const score = (m as any).scoreRiesgo
+        if (score == null) return <span className="text-muted-foreground text-sm">--</span>
+        const color = score < 30 ? "bg-red-100 text-red-800" : score < 60 ? "bg-yellow-100 text-yellow-800" : "bg-green-100 text-green-800"
+        const nivel = score < 30 ? "Alto" : score < 60 ? "Medio" : "Bajo"
+        return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${color}`}>{score} - {nivel}</span>
+      },
+    },
     {
       clave: "activo",
       encabezado: "Estado",
@@ -116,11 +153,20 @@ export default function PaginaMiembros() {
                 <Button variant="ghost" size="icon" onClick={() => manejarDesactivar(m)} title="Desactivar">
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
+                <Button variant="ghost" size="icon" onClick={() => manejarAlerta(m)} title="Enviar alerta">
+                  <Send className="h-4 w-4" />
+                </Button>
               </div>
             ),
           },
         ]
-      : []),
+      : [
+          {
+            clave: "acciones",
+            encabezado: "",
+            render: () => null,
+          },
+        ]),
   ]
 
   return (
@@ -161,6 +207,29 @@ export default function PaginaMiembros() {
         alCancelar={() => setConfirmacionAbierta(false)}
         cargando={cargandoAccion}
       />
+      <Dialog open={alertaAbierta} onOpenChange={setAlertaAbierta}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enviar alerta a {miembroAlerta?.nombre}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Asunto</label>
+              <Input value={asuntoAlerta} onChange={(e) => setAsuntoAlerta(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Mensaje</label>
+              <Input value={mensajeAlerta} onChange={(e) => setMensajeAlerta(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" onClick={() => setAlertaAbierta(false)}>Cancelar</Button>
+            <Button onClick={enviarEmailAlerta} disabled={cargandoAccion}>
+              {cargandoAccion ? "Enviando..." : "Enviar"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
