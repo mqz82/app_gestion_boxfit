@@ -24,7 +24,9 @@ public class FiltroGimnasio extends OncePerRequestFilter {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
 
         if (autenticacion != null && autenticacion.getPrincipal() instanceof UsuarioPrincipal principal) {
-            ContextoGimnasio.establecerGimnasioId(principal.getGimnasioId());
+            if (!"SUPER_ADMIN".equals(principal.getRol().name())) {
+                ContextoGimnasio.establecerGimnasioId(principal.getGimnasioId());
+            }
         }
 
         try {

@@ -46,6 +46,8 @@ public class ConfiguracionSeguridad {
                 .requestMatchers(HttpMethod.DELETE, "/api/rutinas/**").hasRole("DUENO")
                 .requestMatchers("/api/logros/**").authenticated()
                 .requestMatchers("/api/entrenadores/**").hasRole("DUENO")
+                .requestMatchers("/api/gimnasios/**").hasRole("SUPER_ADMIN")
+                .requestMatchers("/api/superadmin/**").hasRole("SUPER_ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(filtroAutenticacionJwt, UsernamePasswordAuthenticationFilter.class);
