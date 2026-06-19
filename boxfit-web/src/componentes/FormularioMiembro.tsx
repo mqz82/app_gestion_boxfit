@@ -1,0 +1,70 @@
+import { useState, useEffect, type FormEvent } from "react"
+import { Input } from "@/componentes/ui/input"
+import { Label } from "@/componentes/ui/label"
+import { Button } from "@/componentes/ui/button"
+import type { Miembro } from "@/tipos"
+
+interface FormularioMiembroProps {
+  miembro?: Miembro | null
+  alGuardar: (datos: { nombre: string; apellido: string; correo: string; telefono: string; fechaIngreso: string; fechaNacimiento: string }) => void
+  cargando?: boolean
+}
+
+export default function FormularioMiembro({ miembro, alGuardar, cargando = false }: FormularioMiembroProps) {
+  const [nombre, setNombre] = useState("")
+  const [apellido, setApellido] = useState("")
+  const [correo, setCorreo] = useState("")
+  const [telefono, setTelefono] = useState("")
+  const [fechaIngreso, setFechaIngreso] = useState("")
+  const [fechaNacimiento, setFechaNacimiento] = useState("")
+
+  useEffect(() => {
+    if (miembro) {
+      setNombre(miembro.nombre)
+      setApellido(miembro.apellido)
+      setCorreo(miembro.correo)
+      setTelefono(miembro.telefono)
+      setFechaIngreso(miembro.fechaIngreso || "")
+      setFechaNacimiento(miembro.fechaNacimiento || "")
+    }
+  }, [miembro])
+
+  const manejarEnvio = (e: FormEvent) => {
+    e.preventDefault()
+    alGuardar({ nombre, apellido, correo, telefono, fechaIngreso, fechaNacimiento })
+  }
+
+  return (
+    <form onSubmit={manejarEnvio} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="nombre">Nombre *</Label>
+          <Input id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="apellido">Apellido *</Label>
+          <Input id="apellido" value={apellido} onChange={(e) => setApellido(e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="correo">Correo</Label>
+          <Input id="correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="telefono">Teléfono</Label>
+          <Input id="telefono" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="fechaIngreso">Fecha de ingreso</Label>
+          <Input id="fechaIngreso" type="date" value={fechaIngreso} onChange={(e) => setFechaIngreso(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="fechaNacimiento">Fecha de nacimiento</Label>
+          <Input id="fechaNacimiento" type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} />
+        </div>
+      </div>
+      <Button type="submit" className="w-full" disabled={cargando}>
+        {cargando ? "Guardando..." : miembro ? "Actualizar miembro" : "Crear miembro"}
+      </Button>
+    </form>
+  )
+}

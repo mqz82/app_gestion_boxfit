@@ -3,6 +3,7 @@ import { ProveedorAutenticacion } from "@/contexto/ContextoAutenticacion"
 import ContenedorPrincipal from "@/componentes/diseno/ContenedorPrincipal"
 import PaginaLogin from "@/paginas/PaginaLogin"
 import PanelControl from "@/paginas/PanelControl"
+import PaginaMiembros from "@/paginas/PaginaMiembros"
 import PaginaNoEncontrada from "@/paginas/PaginaNoEncontrada"
 import { Toaster } from "@/componentes/ui/sonner"
 
@@ -15,7 +16,7 @@ export default function App() {
           <Route element={<ContenedorPrincipal />}>
             <Route path="/" element={<Navigate to="/miembros" replace />} />
             <Route path="/panel" element={<PanelControl />} />
-            <Route path="/miembros" element={<div className="text-muted-foreground">Cargando...</div>} />
+            <Route path="/miembros" element={<PaginaMiembros />} />
             <Route path="/rutinas" element={<div className="text-muted-foreground">Cargando...</div>} />
             <Route path="/entrenadores" element={<div className="text-muted-foreground">Cargando...</div>} />
           </Route>
