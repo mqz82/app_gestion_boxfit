@@ -14,6 +14,9 @@ export interface Miembro {
   fechaIngreso: string
   fechaNacimiento: string
   activo: boolean
+  rachaActual?: number
+  nivel?: number
+  contrasenaGenerada?: string
 }
 
 export interface Rutina {

@@ -11,7 +11,7 @@ export const obtenerMiembro = async (id: string): Promise<Miembro> => {
   return respuesta.data
 }
 
-export const crearMiembro = async (datos: Omit<Miembro, "id" | "activo">): Promise<Miembro> => {
+export const crearMiembro = async (datos: Omit<Miembro, "id" | "activo"> & { contrasena?: string }): Promise<Miembro> => {
   const respuesta = await clienteAxios.post<Miembro>("/miembros", datos)
   return respuesta.data
 }

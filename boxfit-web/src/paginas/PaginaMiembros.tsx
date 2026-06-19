@@ -63,8 +63,12 @@ export default function PaginaMiembros() {
         await actualizarMiembro(miembroEditar.id, datos)
         toast.success("Miembro actualizado")
       } else {
-        await crearMiembro(datos)
-        toast.success("Miembro creado")
+        const respuesta = await crearMiembro(datos)
+        if (respuesta.contrasenaGenerada) {
+          toast.success(`Miembro creado. Contraseña: ${respuesta.contrasenaGenerada}`, { duration: 15000 })
+        } else {
+          toast.success("Miembro creado")
+        }
       }
       setDialogoAbierto(false)
       cargarMiembros()

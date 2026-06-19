@@ -6,7 +6,7 @@ import type { Miembro } from "@/tipos"
 
 interface FormularioMiembroProps {
   miembro?: Miembro | null
-  alGuardar: (datos: { nombre: string; apellido: string; correo: string; telefono: string; fechaIngreso: string; fechaNacimiento: string }) => void
+  alGuardar: (datos: { nombre: string; apellido: string; correo: string; telefono: string; fechaIngreso: string; fechaNacimiento: string; contrasena?: string }) => void
   cargando?: boolean
 }
 
@@ -17,6 +17,7 @@ export default function FormularioMiembro({ miembro, alGuardar, cargando = false
   const [telefono, setTelefono] = useState("")
   const [fechaIngreso, setFechaIngreso] = useState("")
   const [fechaNacimiento, setFechaNacimiento] = useState("")
+  const [contrasena, setContrasena] = useState("")
 
   useEffect(() => {
     if (miembro) {
@@ -26,12 +27,13 @@ export default function FormularioMiembro({ miembro, alGuardar, cargando = false
       setTelefono(miembro.telefono)
       setFechaIngreso(miembro.fechaIngreso || "")
       setFechaNacimiento(miembro.fechaNacimiento || "")
+      setContrasena("")
     }
   }, [miembro])
 
   const manejarEnvio = (e: FormEvent) => {
     e.preventDefault()
-    alGuardar({ nombre, apellido, correo, telefono, fechaIngreso, fechaNacimiento })
+    alGuardar({ nombre, apellido, correo, telefono, fechaIngreso, fechaNacimiento, contrasena: contrasena || undefined })
   }
 
   return (
@@ -61,6 +63,12 @@ export default function FormularioMiembro({ miembro, alGuardar, cargando = false
           <Label htmlFor="fechaNacimiento">Fecha de nacimiento</Label>
           <Input id="fechaNacimiento" type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} />
         </div>
+        {!miembro && (
+          <div className="space-y-2 col-span-2">
+            <Label htmlFor="contrasena">Contraseña (opcional, se autogenera si se deja vacía)</Label>
+            <Input id="contrasena" type="text" value={contrasena} onChange={(e) => setContrasena(e.target.value)} placeholder="Dejar vacío para autogenerar" />
+          </div>
+        )}
       </div>
       <Button type="submit" className="w-full" disabled={cargando}>
         {cargando ? "Guardando..." : miembro ? "Actualizar miembro" : "Crear miembro"}

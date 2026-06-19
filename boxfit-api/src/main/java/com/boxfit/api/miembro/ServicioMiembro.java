@@ -74,7 +74,9 @@ public class ServicioMiembro {
 
         EntidadMiembro guardado = repositorioMiembro.save(miembro);
 
-        String contrasena = generarContrasenaAleatoria();
+        String contrasena = solicitud.getContrasena() != null && !solicitud.getContrasena().isBlank()
+                ? solicitud.getContrasena()
+                : generarContrasenaAleatoria();
         EntidadUsuario usuario = new EntidadUsuario();
         usuario.setGimnasioId(gimnasioId);
         usuario.setCorreo(solicitud.getCorreo() != null ? solicitud.getCorreo() : guardado.getNombre().toLowerCase() + "@boxfit.temp");
