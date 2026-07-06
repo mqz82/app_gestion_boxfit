@@ -12,4 +12,6 @@ public interface RepositorioEntrenador extends JpaRepository<EntidadEntrenador, 
     List<EntidadEntrenador> findByGimnasioIdAndActivoTrue(UUID gimnasioId);
 
     Optional<EntidadEntrenador> findByIdAndGimnasioId(UUID id, UUID gimnasioId);
+
+    Optional<EntidadEntrenador> findByUsuarioId(UUID usuarioId);
 }

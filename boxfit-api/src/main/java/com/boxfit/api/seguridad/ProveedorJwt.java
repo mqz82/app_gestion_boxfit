@@ -25,14 +25,22 @@ public class ProveedorJwt {
         this.expiracionMs = expiracionMs;
     }
 
-    public String generarToken(UUID usuarioId, Rol rol, UUID gimnasioId) {
+    /**
+     * Genera token con la afiliación como subject.
+     * Para SUPER_ADMIN sin afiliación, el subject es el usuarioId.
+     */
+    public String generarToken(UUID afiliacionId, UUID personaId, UUID usuarioId, Rol rol, UUID gimnasioId) {
         Date ahora = new Date();
         Date expiracion = new Date(ahora.getTime() + expiracionMs);
 
+        String subject = afiliacionId != null ? afiliacionId.toString() : usuarioId.toString();
+
         return Jwts.builder()
-                .subject(usuarioId.toString())
+                .subject(subject)
+                .claim("personaId", personaId.toString())
+                .claim("usuarioId", usuarioId.toString())
                 .claim("rol", rol.name())
-                .claim("gimnasioId", String.valueOf(gimnasioId))
+                .claim("gimnasioId", gimnasioId != null ? gimnasioId.toString() : null)
                 .issuedAt(ahora)
                 .expiration(expiracion)
                 .signWith(clave)
@@ -48,9 +56,19 @@ public class ProveedorJwt {
         }
     }
 
-    public UUID extraerUsuarioId(String token) {
+    public UUID extraerAfiliacionId(String token) {
         String subject = extraerClaims(token).getSubject();
         return UUID.fromString(subject);
+    }
+
+    public UUID extraerPersonaId(String token) {
+        String personaIdStr = extraerClaims(token).get("personaId", String.class);
+        return UUID.fromString(personaIdStr);
+    }
+
+    public UUID extraerUsuarioId(String token) {
+        String usuarioIdStr = extraerClaims(token).get("usuarioId", String.class);
+        return UUID.fromString(usuarioIdStr);
     }
 
     public Rol extraerRol(String token) {

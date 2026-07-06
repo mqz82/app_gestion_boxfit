@@ -23,7 +23,7 @@ public class ControladorLogro {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<List<RespuestaLogro>> listarLogros() {
         return ResponseEntity.ok(servicioLogro.listarLogros());
     }
@@ -35,13 +35,13 @@ public class ControladorLogro {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<RespuestaLogro> crearLogro(@Valid @RequestBody SolicitudCrearLogro solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicioLogro.crearLogro(solicitud));
     }
 
     @PostMapping("/{id}/otorgar")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> otorgarLogro(@PathVariable UUID id, @RequestBody SolicitudOtorgarLogro solicitud) {
         servicioLogro.otorgarLogro(id, solicitud);
         return ResponseEntity.ok().build();

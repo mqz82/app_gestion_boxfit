@@ -17,7 +17,7 @@ public class ControladorNotificacion {
     }
 
     @PostMapping("/enviar-alerta")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> enviarAlerta(@Valid @RequestBody SolicitudEnviarAlerta solicitud) {
         servicioNotificacion.enviarAlertaMiembro(solicitud.getMiembroId(), solicitud.getAsunto(), solicitud.getMensaje());
         return ResponseEntity.ok().build();

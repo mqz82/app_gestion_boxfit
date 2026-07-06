@@ -27,26 +27,26 @@ public class ControladorRutina {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<List<RespuestaRutina>> listarRutinas() {
         return ResponseEntity.ok(servicioRutina.listarRutinas());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<RespuestaRutina> obtenerRutina(@PathVariable UUID id) {
         return ResponseEntity.ok(servicioRutina.obtenerRutina(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<RespuestaRutina> crearRutina(
             @Valid @RequestBody SolicitudCrearRutina solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicioRutina.crearRutina(solicitud));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<RespuestaRutina> actualizarRutina(
             @PathVariable UUID id,
             @Valid @RequestBody SolicitudActualizarRutina solicitud) {
@@ -54,14 +54,14 @@ public class ControladorRutina {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> eliminarRutina(@PathVariable UUID id) {
         servicioRutina.eliminarRutina(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/del-dia")
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR', 'MIEMBRO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR', 'MIEMBRO')")
     public ResponseEntity<RespuestaRutina> obtenerRutinaDelDia() {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         LocalDate hoy = LocalDate.now();

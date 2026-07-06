@@ -21,25 +21,25 @@ public class ControladorEncuesta {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<List<RespuestaEncuesta>> listarEncuestas() {
         return ResponseEntity.ok(servicioEncuesta.listarEncuestas());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DUENO', 'MIEMBRO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'MIEMBRO')")
     public ResponseEntity<RespuestaEncuesta> obtenerEncuesta(@PathVariable UUID id) {
         return ResponseEntity.ok(servicioEncuesta.obtenerEncuesta(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<RespuestaEncuesta> crearEncuesta(@Valid @RequestBody SolicitudCrearEncuesta solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicioEncuesta.crearEncuesta(solicitud));
     }
 
     @PostMapping("/{id}/enviar")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> enviarEncuesta(@PathVariable UUID id, @RequestBody SolicitudEnviarEncuesta solicitud) {
         servicioEncuesta.enviarEncuesta(id, solicitud);
         return ResponseEntity.ok().build();

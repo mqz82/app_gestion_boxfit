@@ -1,0 +1,1 @@
+ALTER TABLE planes ALTER COLUMN beneficios TYPE TEXT;

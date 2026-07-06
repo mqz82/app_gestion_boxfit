@@ -6,7 +6,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
+
+// NOTA: Los datos personales (nombre, apellido, correo, telefono, fecha_nacimiento)
+// ahora viven en la entidad Persona. Esta tabla solo conserva referencias y datos de negocio.
 
 @Entity
 @Table(name = "miembros")
@@ -18,23 +22,14 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     @Column(name = "usuario_id")
     private UUID usuarioId;
 
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
+    @Column(name = "persona_id", nullable = false)
+    private UUID personaId;
 
-    @Column(name = "apellido", nullable = false, length = 100)
-    private String apellido;
-
-    @Column(name = "correo", length = 255)
-    private String correo;
-
-    @Column(name = "telefono", length = 20)
-    private String telefono;
+    @Column(name = "afiliacion_id", nullable = false)
+    private UUID afiliacionId;
 
     @Column(name = "fecha_ingreso")
     private LocalDate fechaIngreso;
-
-    @Column(name = "fecha_nacimiento")
-    private LocalDate fechaNacimiento;
 
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
@@ -54,11 +49,20 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     @Column(name = "nivel")
     private int nivel = 1;
 
+    @Column(name = "plan_id")
+    private UUID planId;
+
+    @Column(name = "fecha_activacion_membresia")
+    private LocalDate fechaActivacionMembresia;
+
     @Column(name = "fecha_expiracion_membresia")
     private LocalDate fechaExpiracionMembresia;
 
-    @Column(name = "plan_membresia", length = 20)
-    private String planMembresia = "MENSUAL";
+    @Column(name = "clases_consumidas_este_mes")
+    private int clasesConsumidasEsteMes = 0;
+
+    @Column(name = "bloqueo_hasta")
+    private LocalDateTime bloqueoHasta;
 
     @Override
     public UUID getGimnasioId() { return gimnasioId; }
@@ -66,18 +70,12 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     public void setGimnasioId(UUID gimnasioId) { this.gimnasioId = gimnasioId; }
     public UUID getUsuarioId() { return usuarioId; }
     public void setUsuarioId(UUID usuarioId) { this.usuarioId = usuarioId; }
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
-    public String getApellido() { return apellido; }
-    public void setApellido(String apellido) { this.apellido = apellido; }
-    public String getCorreo() { return correo; }
-    public void setCorreo(String correo) { this.correo = correo; }
-    public String getTelefono() { return telefono; }
-    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public UUID getPersonaId() { return personaId; }
+    public void setPersonaId(UUID personaId) { this.personaId = personaId; }
+    public UUID getAfiliacionId() { return afiliacionId; }
+    public void setAfiliacionId(UUID afiliacionId) { this.afiliacionId = afiliacionId; }
     public LocalDate getFechaIngreso() { return fechaIngreso; }
     public void setFechaIngreso(LocalDate fechaIngreso) { this.fechaIngreso = fechaIngreso; }
-    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
-    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
     public Integer getScoreRiesgo() { return scoreRiesgo; }
@@ -90,8 +88,14 @@ public class EntidadMiembro extends EntidadBase implements ConscienteDeGimnasio 
     public void setRachaActual(int rachaActual) { this.rachaActual = rachaActual; }
     public int getNivel() { return nivel; }
     public void setNivel(int nivel) { this.nivel = nivel; }
+    public UUID getPlanId() { return planId; }
+    public void setPlanId(UUID planId) { this.planId = planId; }
+    public LocalDate getFechaActivacionMembresia() { return fechaActivacionMembresia; }
+    public void setFechaActivacionMembresia(LocalDate fechaActivacionMembresia) { this.fechaActivacionMembresia = fechaActivacionMembresia; }
     public LocalDate getFechaExpiracionMembresia() { return fechaExpiracionMembresia; }
     public void setFechaExpiracionMembresia(LocalDate fechaExpiracionMembresia) { this.fechaExpiracionMembresia = fechaExpiracionMembresia; }
-    public String getPlanMembresia() { return planMembresia; }
-    public void setPlanMembresia(String planMembresia) { this.planMembresia = planMembresia; }
+    public int getClasesConsumidasEsteMes() { return clasesConsumidasEsteMes; }
+    public void setClasesConsumidasEsteMes(int clasesConsumidasEsteMes) { this.clasesConsumidasEsteMes = clasesConsumidasEsteMes; }
+    public LocalDateTime getBloqueoHasta() { return bloqueoHasta; }
+    public void setBloqueoHasta(LocalDateTime bloqueoHasta) { this.bloqueoHasta = bloqueoHasta; }
 }

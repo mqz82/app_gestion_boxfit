@@ -22,25 +22,25 @@ public class ControladorHorario {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR', 'MIEMBRO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR', 'MIEMBRO')")
     public ResponseEntity<List<RespuestaHorario>> listarHorarios() {
         return ResponseEntity.ok(servicioHorario.listarHorarios());
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<RespuestaHorario> crearHorario(@Valid @RequestBody SolicitudCrearHorario solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicioHorario.crearHorario(solicitud));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DUENO', 'ENTRENADOR')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN', 'ENTRENADOR')")
     public ResponseEntity<RespuestaHorario> actualizarHorario(@PathVariable UUID id, @Valid @RequestBody SolicitudCrearHorario solicitud) {
         return ResponseEntity.ok(servicioHorario.actualizarHorario(id, solicitud));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> eliminarHorario(@PathVariable UUID id) {
         servicioHorario.eliminarHorario(id);
         return ResponseEntity.noContent().build();

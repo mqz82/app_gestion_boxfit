@@ -16,6 +16,8 @@
     <description>BoxFit API - Gestión de gimnasios CrossFit</description>
     <properties>
         <java.version>17</java.version>
+        <mockito.version>5.17.0</mockito.version>
+        <byte-buddy.version>1.17.4</byte-buddy.version>
     </properties>
     <dependencies>
         <dependency>
@@ -105,6 +107,16 @@
     </dependencies>
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <version>10.20.1</version>
+                <configuration>
+                    <url>jdbc:postgresql://localhost:5432/boxfit</url>
+                    <user>postgres</user>
+                    <password>mqz#admin82</password>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

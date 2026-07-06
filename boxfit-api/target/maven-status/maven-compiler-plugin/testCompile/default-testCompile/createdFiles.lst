@@ -1,0 +1,9 @@
+com\boxfit\api\reserva\ServicioReservaTest.class
+com\boxfit\api\horario\ServicioHorarioTest.class
+com\boxfit\api\credito\ServicioCreditoTest.class
+com\boxfit\api\plan\ServicioPlanTest.class
+com\boxfit\api\lista_espera\ServicioListaEsperaTest.class
+com\boxfit\api\membresia\ServicioMembresiaTest.class
+com\boxfit\api\asistencia\ServicioAsistenciaTest.class
+com\boxfit\api\miembro\ServicioMiembroTest.class
+com\boxfit\api\pago\ServicioPagoTest.class

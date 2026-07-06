@@ -17,14 +17,11 @@ public class EntidadEntrenador extends EntidadBase implements ConscienteDeGimnas
     @Column(name = "usuario_id")
     private UUID usuarioId;
 
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
+    @Column(name = "persona_id", nullable = false)
+    private UUID personaId;
 
-    @Column(name = "apellido", nullable = false, length = 100)
-    private String apellido;
-
-    @Column(name = "correo", nullable = false, length = 255)
-    private String correo;
+    @Column(name = "afiliacion_id", nullable = false)
+    private UUID afiliacionId;
 
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
@@ -35,12 +32,10 @@ public class EntidadEntrenador extends EntidadBase implements ConscienteDeGimnas
     public void setGimnasioId(UUID gimnasioId) { this.gimnasioId = gimnasioId; }
     public UUID getUsuarioId() { return usuarioId; }
     public void setUsuarioId(UUID usuarioId) { this.usuarioId = usuarioId; }
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
-    public String getApellido() { return apellido; }
-    public void setApellido(String apellido) { this.apellido = apellido; }
-    public String getCorreo() { return correo; }
-    public void setCorreo(String correo) { this.correo = correo; }
+    public UUID getPersonaId() { return personaId; }
+    public void setPersonaId(UUID personaId) { this.personaId = personaId; }
+    public UUID getAfiliacionId() { return afiliacionId; }
+    public void setAfiliacionId(UUID afiliacionId) { this.afiliacionId = afiliacionId; }
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
 }

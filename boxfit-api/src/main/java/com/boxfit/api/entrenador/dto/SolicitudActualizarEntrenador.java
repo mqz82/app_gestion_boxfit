@@ -11,6 +11,8 @@ public class SolicitudActualizarEntrenador {
     @NotBlank
     private String apellido;
 
+    private String apellidoMaterno;
+
     @NotBlank
     @Email
     private String correo;
@@ -19,6 +21,8 @@ public class SolicitudActualizarEntrenador {
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getApellido() { return apellido; }
     public void setApellido(String apellido) { this.apellido = apellido; }
+    public String getApellidoMaterno() { return apellidoMaterno; }
+    public void setApellidoMaterno(String apellidoMaterno) { this.apellidoMaterno = apellidoMaterno; }
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
 }

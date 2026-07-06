@@ -47,6 +47,12 @@ public class ManejadorGlobalExcepciones {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
+    @ExceptionHandler(EstadoInvalidoException.class)
+    public ResponseEntity<ErrorApi> manejarEstadoInvalido(EstadoInvalidoException ex) {
+        ErrorApi error = new ErrorApi("ESTADO_INVALIDO", ex.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorApi> manejarErrorInterno(Exception ex) {
         ErrorApi error = new ErrorApi("ERROR_INTERNO", ex.getMessage() != null ? ex.getMessage() : "Error interno del servidor", null);
@@ -61,6 +67,12 @@ public class ManejadorGlobalExcepciones {
 
     public static class AccesoDenegadoException extends RuntimeException {
         public AccesoDenegadoException(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    public static class EstadoInvalidoException extends RuntimeException {
+        public EstadoInvalidoException(String mensaje) {
             super(mensaje);
         }
     }

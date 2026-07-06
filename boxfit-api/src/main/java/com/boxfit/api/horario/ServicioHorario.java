@@ -31,6 +31,10 @@ public class ServicioHorario {
         h.setDiaSemana(solicitud.getDiaSemana());
         h.setHora(solicitud.getHora());
         h.setNombreClase(solicitud.getNombreClase());
+        h.setCupo(solicitud.getCupo() != null ? solicitud.getCupo() : 15);
+        h.setEntrenadorId(solicitud.getEntrenadorId());
+        h.setNivel(solicitud.getNivel());
+        h.setHoraFin(solicitud.getHoraFin());
         return RespuestaHorario.desdeEntidad(repositorioHorario.save(h));
     }
 
@@ -41,6 +45,12 @@ public class ServicioHorario {
         h.setDiaSemana(solicitud.getDiaSemana());
         h.setHora(solicitud.getHora());
         h.setNombreClase(solicitud.getNombreClase());
+        if (solicitud.getCupo() != null) {
+            h.setCupo(solicitud.getCupo());
+        }
+        h.setEntrenadorId(solicitud.getEntrenadorId());
+        h.setNivel(solicitud.getNivel());
+        h.setHoraFin(solicitud.getHoraFin());
         return RespuestaHorario.desdeEntidad(repositorioHorario.save(h));
     }
 

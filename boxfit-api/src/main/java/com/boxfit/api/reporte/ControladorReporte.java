@@ -7,6 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/reportes")
 public class ControladorReporte {
@@ -18,7 +21,7 @@ public class ControladorReporte {
     }
 
     @GetMapping("/miembros-riesgo/pdf")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<byte[]> descargarReporteRiesgo() {
         byte[] pdf = servicioReporte.generarReporteMiembrosRiesgo();
 
@@ -30,7 +33,7 @@ public class ControladorReporte {
     }
 
     @GetMapping("/completo/pdf")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<byte[]> descargarReporteCompleto() {
         byte[] pdf = servicioReporte.generarReporteCompleto();
 
@@ -39,5 +42,29 @@ public class ControladorReporte {
         headers.setContentDispositionFormData("attachment", "reporte-completo.pdf");
 
         return new ResponseEntity<>(pdf, headers, HttpStatus.OK);
+    }
+
+    @GetMapping("/ingresos-mensuales")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> obtenerIngresosMensuales() {
+        return ResponseEntity.ok(servicioReporte.obtenerIngresosMensuales());
+    }
+
+    @GetMapping("/asistencia-semanal")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> obtenerAsistenciaSemanal() {
+        return ResponseEntity.ok(servicioReporte.obtenerAsistenciaSemanal());
+    }
+
+    @GetMapping("/retencion-cohorte")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> obtenerRetencionCohorte() {
+        return ResponseEntity.ok(servicioReporte.obtenerRetencionCohorte());
+    }
+
+    @GetMapping("/conversion-trial")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> obtenerConversionTrial() {
+        return ResponseEntity.ok(servicioReporte.obtenerConversionTrial());
     }
 }

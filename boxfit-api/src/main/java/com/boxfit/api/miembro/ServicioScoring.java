@@ -1,3 +1,4 @@
+/*
 package com.boxfit.api.miembro;
 
 import com.boxfit.api.asistencia.RepositorioAsistencia;
@@ -13,14 +14,16 @@ import java.util.UUID;
 public class ServicioScoring {
 
     private final RepositorioMiembro repositorioMiembro;
-    private final RepositorioAsistencia repositorioAsistencia;
+    // private final RepositorioAsistencia repositorioAsistencia;
 
-    public ServicioScoring(RepositorioMiembro repositorioMiembro, RepositorioAsistencia repositorioAsistencia) {
+    public ServicioScoring(RepositorioMiembro repositorioMiembro) { //, RepositorioAsistencia repositorioAsistencia) {
         this.repositorioMiembro = repositorioMiembro;
-        this.repositorioAsistencia = repositorioAsistencia;
+        // this.repositorioAsistencia = repositorioAsistencia;
     }
 
     public int calcularScore(UUID miembroId) {
+        return 0;
+        /*
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         LocalDate hoy = LocalDate.now();
         LocalDate hace30Dias = hoy.minusDays(30);
@@ -28,7 +31,7 @@ public class ServicioScoring {
         EntidadMiembro miembro = repositorioMiembro.findByIdAndGimnasioId(miembroId, gimnasioId)
                 .orElseThrow(() -> new RuntimeException("Miembro no encontrado"));
 
-        int diasAsistidos30d = repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, hace30Dias);
+        int diasAsistidos30d = 0; //repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, hace30Dias);
 
         int factorAsistencia = Math.min(40, (int) ((diasAsistidos30d / 26.0) * 40));
 
@@ -49,32 +52,38 @@ public class ServicioScoring {
         int factorAntiguedad = Math.min(20, (int) mesesActivo * 2);
 
         return factorAsistencia + factorInactividad + factorAntiguedad;
+        * /
     }
 
     public void recalcularScoreMiembro(UUID miembroId) {
+        /*
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         EntidadMiembro miembro = repositorioMiembro.findByIdAndGimnasioId(miembroId, gimnasioId)
                 .orElseThrow(() -> new RuntimeException("Miembro no encontrado"));
 
         int score = calcularScore(miembroId);
         miembro.setScoreRiesgo(score);
-        miembro.setDiasAsistidos30d(repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, LocalDate.now().minusDays(30)));
+        // miembro.setDiasAsistidos30d(repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, LocalDate.now().minusDays(30)));
 
         LocalDate hoy = LocalDate.now();
-        var ultimasAsistencias = repositorioAsistencia.findByGimnasioIdAndFecha(gimnasioId, hoy);
-        if (!ultimasAsistencias.isEmpty()) {
-            miembro.setUltimaAsistencia(hoy);
-        }
+        // var ultimasAsistencias = repositorioAsistencia.findByGimnasioIdAndFecha(gimnasioId, hoy);
+        // if (!ultimasAsistencias.isEmpty()) {
+        //     miembro.setUltimaAsistencia(hoy);
+        // }
 
         repositorioMiembro.save(miembro);
+        * /
     }
 
     public void recalcularScores() {
+        /*
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
         List<EntidadMiembro> miembros = repositorioMiembro.findByGimnasioIdAndActivoTrue(gimnasioId);
 
         for (EntidadMiembro miembro : miembros) {
             recalcularScoreMiembro(miembro.getId());
         }
+        * /
     }
 }
+*/

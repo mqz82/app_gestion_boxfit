@@ -1,11 +1,8 @@
 package com.boxfit.api.usuario;
 
 import com.boxfit.api.comun.EntidadBase;
-import com.boxfit.api.seguridad.Rol;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
@@ -13,36 +10,24 @@ import java.util.UUID;
 @Table(name = "usuarios")
 public class EntidadUsuario extends EntidadBase {
 
-    @Column(name = "gimnasio_id", nullable = false)
-    private UUID gimnasioId;
-
-    @Column(name = "correo", nullable = false, unique = true, length = 255)
-    private String correo;
+    @Column(name = "persona_id", nullable = false)
+    private UUID personaId;
 
     @Column(name = "contrasena_hash", nullable = false, length = 255)
     private String contrasenaHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "rol", nullable = false, length = 20)
-    private Rol rol;
-
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
-    public UUID getGimnasioId() {
-        return gimnasioId;
+    @Column(name = "es_super_admin", nullable = false)
+    private boolean esSuperAdmin = false;
+
+    public UUID getPersonaId() {
+        return personaId;
     }
 
-    public void setGimnasioId(UUID gimnasioId) {
-        this.gimnasioId = gimnasioId;
-    }
-
-    public String getCorreo() {
-        return correo;
-    }
-
-    public void setCorreo(String correo) {
-        this.correo = correo;
+    public void setPersonaId(UUID personaId) {
+        this.personaId = personaId;
     }
 
     public String getContrasenaHash() {
@@ -53,19 +38,19 @@ public class EntidadUsuario extends EntidadBase {
         this.contrasenaHash = contrasenaHash;
     }
 
-    public Rol getRol() {
-        return rol;
-    }
-
-    public void setRol(Rol rol) {
-        this.rol = rol;
-    }
-
     public boolean isActivo() {
         return activo;
     }
 
     public void setActivo(boolean activo) {
         this.activo = activo;
+    }
+
+    public boolean isEsSuperAdmin() {
+        return esSuperAdmin;
+    }
+
+    public void setEsSuperAdmin(boolean esSuperAdmin) {
+        this.esSuperAdmin = esSuperAdmin;
     }
 }

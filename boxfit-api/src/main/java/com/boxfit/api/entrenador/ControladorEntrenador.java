@@ -23,26 +23,26 @@ public class ControladorEntrenador {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<List<RespuestaEntrenador>> listarEntrenadores() {
         return ResponseEntity.ok(servicioEntrenador.listarEntrenadores());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<RespuestaEntrenador> obtenerEntrenador(@PathVariable UUID id) {
         return ResponseEntity.ok(servicioEntrenador.obtenerEntrenador(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<RespuestaEntrenador> crearEntrenador(
             @Valid @RequestBody SolicitudCrearEntrenador solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicioEntrenador.crearEntrenador(solicitud));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<RespuestaEntrenador> actualizarEntrenador(
             @PathVariable UUID id,
             @Valid @RequestBody SolicitudActualizarEntrenador solicitud) {
@@ -50,7 +50,7 @@ public class ControladorEntrenador {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('DUENO')")
+    @PreAuthorize("hasAnyRole('DUENO', 'ADMIN')")
     public ResponseEntity<Void> desactivarEntrenador(@PathVariable UUID id) {
         servicioEntrenador.desactivarEntrenador(id);
         return ResponseEntity.noContent().build();

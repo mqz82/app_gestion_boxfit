@@ -10,5 +10,7 @@ public interface RepositorioLogroMiembro extends JpaRepository<EntidadLogroMiemb
 
     List<EntidadLogroMiembro> findByMiembroId(UUID miembroId);
 
+    long countByMiembroId(UUID miembroId);
+
     boolean existsByMiembroIdAndLogroId(UUID miembroId, UUID logroId);
 }

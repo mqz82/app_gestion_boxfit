@@ -1,86 +1,166 @@
 package com.boxfit.api.asistencia;
 
-import com.boxfit.api.asistencia.dto.RespuestaAsistenciaHoy;
-import com.boxfit.api.asistencia.dto.SolicitudRegistrarAsistencia;
+import com.boxfit.api.asistencia.dto.RespuestaCheckIn;
+import com.boxfit.api.asistencia.dto.SolicitudCheckIn;
+import com.boxfit.api.asistencia.dto.SolicitudCheckInManual;
+import com.boxfit.api.clase.EntidadClase;
+import com.boxfit.api.clase.RepositorioClase;
+import com.boxfit.api.comun.IClockProvider;
+import com.boxfit.api.comun.ManejadorGlobalExcepciones;
 import com.boxfit.api.gimnasio.ContextoGimnasio;
-import com.boxfit.api.logro.ServicioLogro;
+import com.boxfit.api.horario.EntidadHorario;
+import com.boxfit.api.horario.RepositorioHorario;
+import com.boxfit.api.membresia.IServicioMembresia;
 import com.boxfit.api.miembro.EntidadMiembro;
+import com.boxfit.api.miembro.IServicioMiembro;
 import com.boxfit.api.miembro.RepositorioMiembro;
+import com.boxfit.api.reserva.EntidadReserva;
+import com.boxfit.api.reserva.EstadoReserva;
+import com.boxfit.api.reserva.RepositorioReserva;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 public class ServicioAsistencia {
 
-    private final RepositorioAsistencia repositorioAsistencia;
-    private final RepositorioMiembro repositorioMiembro;
-    private final ServicioLogro servicioLogro;
+    private static final long MINUTOS_ANTES_PARA_CHECKIN = 30;
+    private static final long MINUTOS_DESPUES_PARA_CHECKIN = 15;
 
-    public ServicioAsistencia(RepositorioAsistencia repositorioAsistencia, RepositorioMiembro repositorioMiembro, ServicioLogro servicioLogro) {
+    private final RepositorioAsistencia repositorioAsistencia;
+    private final RepositorioReserva repositorioReserva;
+    private final RepositorioClase repositorioClase;
+    private final RepositorioHorario repositorioHorario;
+    private final RepositorioMiembro repositorioMiembro;
+    private final IServicioMiembro servicioMiembro;
+    private final IServicioMembresia servicioMembresia;
+    private final IClockProvider clockProvider;
+
+
+    public ServicioAsistencia(RepositorioAsistencia repositorioAsistencia, RepositorioReserva repositorioReserva, RepositorioClase repositorioClase, RepositorioHorario repositorioHorario, RepositorioMiembro repositorioMiembro, IServicioMiembro servicioMiembro, IServicioMembresia servicioMembresia, IClockProvider clockProvider) {
         this.repositorioAsistencia = repositorioAsistencia;
+        this.repositorioReserva = repositorioReserva;
+        this.repositorioClase = repositorioClase;
+        this.repositorioHorario = repositorioHorario;
         this.repositorioMiembro = repositorioMiembro;
-        this.servicioLogro = servicioLogro;
+        this.servicioMiembro = servicioMiembro;
+        this.servicioMembresia = servicioMembresia;
+        this.clockProvider = clockProvider;
     }
 
     @Transactional
-    public void registrarAsistencia(SolicitudRegistrarAsistencia solicitud) {
+    public RespuestaCheckIn hacerCheckIn(SolicitudCheckIn solicitud, String origen) {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
-        LocalDate hoy = LocalDate.now();
+        EntidadMiembro miembro = servicioMiembro.obtenerMiembroActual();
 
-        for (UUID miembroId : solicitud.getMiembrosIds()) {
-            boolean existe = repositorioAsistencia.findByGimnasioIdAndMiembroIdAndFecha(gimnasioId, miembroId, hoy).isPresent();
-            if (existe) continue;
+        EntidadClase clase = repositorioClase.findById(solicitud.getClaseId())
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("Clase no encontrada"));
 
-            EntidadMiembro m = repositorioMiembro.findById(miembroId).orElse(null);
-            if (m != null && m.getFechaExpiracionMembresia() != null
-                    && m.getFechaExpiracionMembresia().isBefore(hoy)) {
-                throw new RuntimeException("El miembro " + m.getNombre() + " tiene la membresia vencida");
-            }
+        EntidadHorario horario = repositorioHorario.findById(clase.getHorarioId())
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("Horario no encontrado"));
 
-            EntidadAsistencia asistencia = new EntidadAsistencia();
-            asistencia.setGimnasioId(gimnasioId);
-            asistencia.setMiembroId(miembroId);
-            asistencia.setFecha(hoy);
-            repositorioAsistencia.save(asistencia);
+        LocalDateTime ahora = clockProvider.now();
+        LocalDateTime inicioClase = clase.getFecha().atTime(horario.getHora());
 
-            repositorioMiembro.findById(miembroId).ifPresent(miembro -> {
-                int asistenciasTotales = repositorioAsistencia.contarAsistenciasDesde(gimnasioId, miembroId, LocalDate.of(2000, 1, 1));
-
-                int racha = 1;
-                LocalDate fecha = hoy.minusDays(1);
-                while (repositorioAsistencia.findByGimnasioIdAndFecha(gimnasioId, fecha).stream()
-                        .anyMatch(a -> a.getMiembroId().equals(miembroId))) {
-                    racha++;
-                    fecha = fecha.minusDays(1);
-                }
-
-                miembro.setRachaActual(racha);
-                miembro.setUltimaAsistencia(hoy);
-                repositorioMiembro.save(miembro);
-
-                servicioLogro.verificarLogrosAutomaticos(miembroId, asistenciasTotales, racha);
-            });
+        if (ahora.isBefore(inicioClase.minusMinutes(MINUTOS_ANTES_PARA_CHECKIN)) ||
+            ahora.isAfter(inicioClase.plusMinutes(MINUTOS_DESPUES_PARA_CHECKIN))) {
+            throw new RuntimeException("Fuera de la ventana de check-in. Disponible desde " + MINUTOS_ANTES_PARA_CHECKIN + " min antes hasta " + MINUTOS_DESPUES_PARA_CHECKIN + " min después.");
         }
+        
+        EntidadReserva reserva = repositorioReserva.findByGimnasioIdAndMiembroIdAndClaseIdAndEstadoIn(gimnasioId, miembro.getId(), clase.getId(), List.of(EstadoReserva.ACTIVA))
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("No tienes una reserva activa para esta clase."));
+
+        reserva.setEstado(EstadoReserva.COMPLETADA);
+        repositorioReserva.save(reserva);
+
+        var membresiaVigente = servicioMiembro.obtenerMembresiaVigenteMiembroActual()
+                .orElseThrow(() -> new RuntimeException("No se encontró una membresía activa para registrar la asistencia."));
+
+        EntidadAsistencia asistencia = new EntidadAsistencia();
+        asistencia.setGimnasioId(gimnasioId);
+        asistencia.setClaseId(clase.getId());
+        asistencia.setMiembroId(miembro.getId());
+        asistencia.setMembresiaId(membresiaVigente.getId());
+        asistencia.setFechaCheckin(ahora);
+        asistencia.setEstado("ASISTIO");
+        asistencia.setOrigen(origen);
+        asistencia.setReservaId(reserva.getId());
+
+        repositorioAsistencia.save(asistencia);
+        
+        return RespuestaCheckIn.desdeEntidad(asistencia);
     }
 
-    public List<RespuestaAsistenciaHoy> listarAsistenciaHoy() {
+    @Transactional
+    public RespuestaCheckIn hacerCheckInManual(SolicitudCheckInManual solicitud) {
         UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
+
+        EntidadMiembro miembro = repositorioMiembro.findByIdAndGimnasioId(solicitud.getMiembroId(), gimnasioId)
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("Miembro no encontrado"));
+
+        var membresiaVigente = servicioMembresia.obtenerMembresiaVigente(miembro.getId())
+                .orElseThrow(() -> new RuntimeException("El miembro no tiene una membresía activa."));
+
         LocalDate hoy = LocalDate.now();
 
-        List<EntidadAsistencia> asistencias = repositorioAsistencia.findByGimnasioIdAndFecha(gimnasioId, hoy);
-        List<RespuestaAsistenciaHoy> respuesta = new ArrayList<>();
+        EntidadClase clase = repositorioClase.findByHorarioIdAndFecha(solicitud.getHorarioId(), hoy)
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("No hay clase programada para este horario hoy"));
 
-        for (EntidadAsistencia a : asistencias) {
-            repositorioMiembro.findById(a.getMiembroId()).ifPresent(miembro -> {
-                respuesta.add(new RespuestaAsistenciaHoy(miembro.getId(), miembro.getNombre(), miembro.getApellido()));
-            });
+        var reservaOpt = repositorioReserva.findByGimnasioIdAndMiembroIdAndClaseIdAndEstadoIn(
+                gimnasioId, miembro.getId(), clase.getId(), List.of(EstadoReserva.ACTIVA, EstadoReserva.CONFIRMADA));
+
+        reservaOpt.ifPresent(reserva -> {
+            reserva.setEstado(EstadoReserva.COMPLETADA);
+            repositorioReserva.save(reserva);
+        });
+
+        EntidadAsistencia asistencia = new EntidadAsistencia();
+        asistencia.setGimnasioId(gimnasioId);
+        asistencia.setClaseId(clase.getId());
+        asistencia.setMiembroId(miembro.getId());
+        asistencia.setMembresiaId(membresiaVigente.getId());
+        asistencia.setFechaCheckin(clockProvider.now());
+        asistencia.setEstado("ASISTIO");
+        asistencia.setOrigen("PRESENCIAL");
+        asistencia.setReservaId(reservaOpt.map(EntidadReserva::getId).orElse(null));
+
+        repositorioAsistencia.save(asistencia);
+
+        return RespuestaCheckIn.desdeEntidad(asistencia);
+    }
+
+    @Transactional
+    public EntidadAsistencia actualizarEstadoAsistencia(UUID asistenciaId, String nuevoEstado) {
+        UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
+        EntidadAsistencia asistencia = repositorioAsistencia.findById(asistenciaId)
+                .orElseThrow(() -> new ManejadorGlobalExcepciones.RecursoNoEncontradoException("Asistencia no encontrada"));
+
+        if (!asistencia.getGimnasioId().equals(gimnasioId)) {
+            throw new RuntimeException("Asistencia no encontrada");
         }
 
-        return respuesta;
+        if (!List.of("ASISTIO", "NO_ASISTIO", "TARDIO", "JUSTIFICADO").contains(nuevoEstado)) {
+            throw new RuntimeException("Estado inválido: " + nuevoEstado);
+        }
+
+        asistencia.setEstado(nuevoEstado);
+        return repositorioAsistencia.save(asistencia);
+    }
+
+    public List<EntidadAsistencia> obtenerReporteAsistencias(UUID miembroId, UUID claseId, LocalDate desde, LocalDate hasta) {
+        UUID gimnasioId = ContextoGimnasio.obtenerGimnasioId();
+
+        if (miembroId != null) {
+            return repositorioAsistencia.findByGimnasioIdAndMiembroIdAndFechaCheckinBetween(gimnasioId, miembroId, desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
+        } else if (claseId != null) {
+            return repositorioAsistencia.findByGimnasioIdAndClaseIdAndFechaCheckinBetween(gimnasioId, claseId, desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
+        } else {
+            return repositorioAsistencia.findByGimnasioIdAndFechaCheckinBetween(gimnasioId, desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
+        }
     }
 }
